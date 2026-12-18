@@ -81,6 +81,13 @@ input:checked+.checkmark::after{content:"✓"}
 #musicVolume{width:100%;flex:1;min-width:70px;height:24px;margin:0}
 #musicStatus{font-size:12px;opacity:.8;margin:4px 0 0}
 #musicStatus:empty{display:none}
+#localMusicControls[hidden],#spotifyControls[hidden],#musicNext[hidden]{display:none!important}
+#spotifyHost iframe{display:block;border:0;border-radius:12px;width:100%;height:352px;margin:10px 0}
+.spotify-link{display:block;color:var(--accent);padding:9px 0;font-size:14px;font-weight:600}
+.music-title{min-width:0}.music-title #musicTrack{white-space:normal;overflow-wrap:anywhere}
+.music-choice{flex-wrap:wrap}.music-choice select{flex:1 1 180px;max-width:100%}
+#spotifyControls p{margin:4px 0 0}
+
 </style>
 </head>
 <body>
@@ -95,12 +102,21 @@ input:checked+.checkmark::after{content:"✓"}
 
  <section id="musicPanel" aria-label="Музыка для тренировки">
  <div class="music-row">
-  <div class="music-title"><b>Музыка для тренировки</b><span id="musicTrack">Dance Pulse · 1/9</span></div>
+  <div class="music-title"><b>Музыка для тренировки</b><span id="musicTrack">Летний танцпол · 1/6</span></div>
   <label class="optioncheck"><input type="checkbox" id="musicToggle" checked><span class="checkmark" aria-hidden="true"></span><span>Музыка</span></label>
   <button type="button" id="musicNext" aria-label="Следующий трек" title="Следующий трек">⏭</button>
  </div>
+ <label class="music-choice"><span>Подборка</span><select id="musicMode" aria-label="Музыкальная подборка"><option value="retro" selected>Дискотека 2000-х · без слов</option><option value="all">Все инструментальные треки</option><option value="spotify">Русские хиты · Spotify</option></select></label>
+ <div id="localMusicControls">
  <label class="music-choice"><span>Трек</span><select id="musicChoice" aria-label="Выбор музыкального трека"></select></label>
  <label class="music-volume"><span>Громкость</span><input type="range" id="musicVolume" min="0" max="100" step="1" value="45"><span id="musicVolumeLabel">45%</span></label>
+ </div>
+ <div id="spotifyControls" hidden>
+  <label class="music-choice"><span>Плейлист</span><select id="spotifyChoice" aria-label="Плейлист Spotify"></select></label>
+  <div id="spotifyHost"></div>
+  <a id="spotifyOpen" target="_blank" rel="noopener noreferrer" class="spotify-link">Открыть в Spotify</a>
+  <p class="small">Нажми ▶ в плеере Spotify. Если доступен только короткий фрагмент, открой плейлист в приложении. Музыка автоматически приглушается во время голосовых инструкций только для встроенных инструментальных треков.</p>
+ </div>
  <p id="musicStatus" role="status">Начнётся после первого касания</p>
 </section>
 
@@ -338,7 +354,11 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
 (()=>{
  const toggle=document.getElementById('musicToggle'), next=document.getElementById('musicNext'),
  track=document.getElementById('musicTrack'), choice=document.getElementById('musicChoice'), slider=document.getElementById('musicVolume'),
- volumeLabel=document.getElementById('musicVolumeLabel'), status=document.getElementById('musicStatus');
+ volumeLabel=document.getElementById('musicVolumeLabel'), status=document.getElementById('musicStatus'),
+ modeChoice=document.getElementById('musicMode'), localControls=document.getElementById('localMusicControls'),
+ spotifyControls=document.getElementById('spotifyControls'), spotifyChoice=document.getElementById('spotifyChoice'),
+ spotifyHost=document.getElementById('spotifyHost'), spotifyOpen=document.getElementById('spotifyOpen');
+ const playlists=[{"name":"Дискотека 90-Х 2000-Х Русская - Песни Дискотека 90-2000 Х Лучшие Хиты","id":"3WJm6unHqIYpvqUOsQERP0","url":"https://open.spotify.com/playlist/3WJm6unHqIYpvqUOsQERP0"},{"name":"Хиты 2000-2010 Русские","id":"1JNYqFwOv1bIrXUjHTIDAC","url":"https://open.spotify.com/playlist/1JNYqFwOv1bIrXUjHTIDAC"},{"name":"РУССКИЕ  ХИТЫ  2000-2010 🇷🇺","id":"6XcAW74cPEAJnKHSR2yclt","url":"https://open.spotify.com/playlist/6XcAW74cPEAJnKHSR2yclt"}];
  const tracks=[
   {name:'Dance Pulse',bpm:126,chords:[[45,57,60,64,69],[41,53,57,60,65],[48,55,60,64,67],[43,55,59,62,67]],melody:[[64,69,72,76,72,69,67,64],[65,69,72,77,72,69,67,65],[67,72,76,79,76,72,71,67],[67,71,74,79,74,71,69,67]],style:0},
   {name:'Neon Drive',bpm:132,chords:[[42,54,57,61,66],[38,50,54,57,62],[45,57,61,64,69],[40,52,56,59,64]],melody:[[66,69,73,78,76,73,69,73],[66,69,74,78,76,74,69,66],[64,69,73,76,81,76,73,69],[64,68,71,76,74,71,68,71]],style:1},
@@ -348,15 +368,36 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   {name:'Funky Steps',bpm:122,chords:[[45,55,60,64,69],[38,53,57,60,65],[43,53,59,62,67],[48,55,59,64,67]],melody:[[67,69,72,76,79,76,72,69],[65,69,72,77,76,72,69,65],[67,71,74,77,74,71,69,67],[67,71,72,76,79,76,72,67]],style:4},
   {name:'Midnight Motion',bpm:134,chords:[[46,58,61,65,70],[42,54,58,61,66],[49,56,61,65,68],[44,56,60,63,68]],melody:[[70,73,77,82,80,77,73,70],[66,70,73,78,77,73,70,66],[68,73,77,80,77,73,70,68],[68,72,75,80,78,75,72,68]],style:1},
   {name:'Power Break',bpm:130,chords:[[41,53,56,60,65],[44,56,60,63,68],[46,58,61,65,70],[48,60,64,67,72]],melody:[[65,68,72,77,75,72,68,65],[68,72,75,80,77,75,72,68],[70,73,77,82,80,77,73,70],[72,76,79,84,79,76,74,72]],style:5},
-  {name:'Golden Groove',bpm:124,chords:[[38,50,53,57,62],[43,55,58,62,67],[48,55,60,64,67],[45,57,60,64,69]],melody:[[62,65,69,74,72,69,67,65],[67,70,74,79,77,74,70,67],[67,72,76,79,76,72,71,67],[69,72,76,81,79,76,72,69]],style:2}
+  {name:'Golden Groove',bpm:124,chords:[[38,50,53,57,62],[43,55,58,62,67],[48,55,60,64,67],[45,57,60,64,69]],melody:[[62,65,69,74,72,69,67,65],[67,70,74,79,77,74,70,67],[67,72,76,79,76,72,71,67],[69,72,76,81,79,76,72,69]],style:2},
+  {name:'Летний танцпол',bpm:138,chords:[[45,57,60,64,69],[43,55,59,62,67],[41,53,57,60,65],[40,52,56,59,64]],melody:[[69,72,76,74,72,69,67,64],[67,71,74,79,76,74,71,67],[65,69,72,77,74,72,69,65],[64,68,71,76,74,71,68,64]],style:6,retro:true},
+  {name:'Свет неона',bpm:142,chords:[[42,54,57,61,66],[38,50,54,57,62],[45,57,61,64,69],[40,52,56,59,64]],melody:[[73,69,66,78,76,73,71,69],[74,69,66,78,76,74,69,66],[76,73,69,81,79,76,73,69],[76,71,68,80,78,76,71,68]],style:7,retro:true},
+  {name:'До рассвета',bpm:132,chords:[[48,60,63,67,72],[44,56,60,63,68],[46,58,62,65,70],[43,55,59,62,67]],melody:[[72,75,79,77,75,72,70,67],[68,72,75,80,77,75,72,68],[70,74,77,82,79,77,74,70],[67,71,74,79,77,74,71,67]],style:8,retro:true},
+  {name:'Ритм мегаполиса',bpm:140,chords:[[40,52,55,59,64],[36,48,52,55,60],[43,55,59,62,67],[38,50,54,57,62]],melody:[[64,67,71,76,79,76,71,67],[67,72,76,79,76,72,71,67],[67,71,74,79,81,79,74,71],[66,69,74,78,76,74,69,66]],style:6,retro:true},
+  {name:'Кассета на повторе',bpm:134,chords:[[43,55,58,62,67],[39,51,55,58,63],[46,58,62,65,70],[41,53,57,60,65]],melody:[[67,70,74,79,77,74,70,67],[67,70,75,79,77,75,70,67],[70,74,77,82,80,77,74,70],[65,69,72,77,75,72,69,65]],style:7,retro:true},
+  {name:'Ночной экспресс',bpm:136,chords:[[41,53,56,60,65],[37,49,53,56,61],[44,56,60,63,68],[39,51,55,58,63]],melody:[[65,68,72,77,75,72,68,65],[65,68,73,77,80,77,73,68],[68,72,75,80,78,75,72,68],[67,70,75,79,77,75,70,67]],style:8,retro:true}
  ];
- choice.replaceChildren(...tracks.map((item,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=item.name;return option;}));
- let current=0,desired=true,playing=false,loading=false,context=null,master=null,source=null,
+ function options(select,items){select.replaceChildren(...items.map(([id,name])=>{const option=document.createElement('option');option.value=String(id);option.textContent=name;return option;}));}
+ let mode='retro', current=tracks.findIndex(x=>x.retro), spotifyIndex=0, spotifyFrame=null, desired=true,playing=false,loading=false,context=null,master=null,source=null,
    offset=0,started=0,token=0,buffer=null,bufferIndex=-1,rendering=null,ducked=false,duckTimer=0,duckToken=0;
  try{const value=localStorage.getItem('gym-music-volume');if(value!==null&&Number.isFinite(Number(value)))slider.value=Math.max(0,Math.min(100,Number(value)));}catch(e){}
  const level=()=>Number(slider.value)/100;
+ const pool=()=>tracks.map((t,i)=>i).filter(i=>mode!=='retro'||tracks[i].retro);
+ function updateTrackOptions(){options(choice,pool().map(i=>[i,tracks[i].name]));}
+ function nextTrack(){const p=pool();return p[(p.indexOf(current)+1)%p.length];}
+ options(spotifyChoice,playlists.map((p,i)=>[i,p.name]));
+ updateTrackOptions();
+ function unloadSpotify(){if(spotifyFrame){spotifyFrame.remove();spotifyFrame=null;}}
+ function loadSpotify(){if(mode!=='spotify'||!desired)return;const selected=playlists[spotifyIndex];if(spotifyFrame&&spotifyFrame.dataset.playlist===selected.id)return;unloadSpotify();const frame=document.createElement('iframe');frame.title='Spotify — '+selected.name;frame.src='https://open.spotify.com/embed/playlist/'+selected.id;frame.width='100%';frame.height='352';frame.loading='lazy';frame.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');frame.setAttribute('allowfullscreen','');frame.dataset.playlist=selected.id;spotifyHost.append(frame);spotifyFrame=frame;}
+
  function setGain(){if(!master||!context)return;const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(level()*(ducked?.13:1)*.85,now,.035);}
- function show(msg=''){track.textContent=tracks[current].name+' · '+(current+1)+'/'+tracks.length;choice.value=String(current);toggle.checked=desired;next.disabled=false;volumeLabel.textContent=slider.value+'%';status.textContent=msg||(playing?'Воспроизводится':desired?'Начнётся после первого касания':'Музыка выключена');}
+ function show(msg=''){
+  const external=mode==='spotify',p=pool();modeChoice.value=mode;
+  track.textContent=external?'Spotify':tracks[current].name+' · '+(p.indexOf(current)+1)+'/'+p.length;
+  choice.value=String(current);toggle.checked=desired;next.hidden=external;localControls.hidden=external;spotifyControls.hidden=!external;
+  spotifyChoice.value=String(spotifyIndex);spotifyOpen.href=playlists[spotifyIndex].url;
+  volumeLabel.textContent=slider.value+'%';
+  status.textContent=msg||(external?(desired?'Запусти воспроизведение в Spotify':'Музыка выключена'):playing?'Воспроизводится':desired?'Начнётся после первого касания':'Музыка выключена');
+ }
  function duck(seconds=5){const id=++duckToken;ducked=true;clearTimeout(duckTimer);setGain();duckTimer=setTimeout(()=>endDuck(id),Math.max(1,seconds)*1000);return id;}
  function endDuck(id){if(id!==duckToken)return;clearTimeout(duckTimer);ducked=false;setGain();}
  window.gymMusic={duckSpeech:text=>duck(Math.min(35,Math.max(3,text.length/7+2))),endDuck,clearDuck:()=>endDuck(duckToken)};
@@ -365,7 +406,7 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
  async function buildMusic(tr){
   const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!Offline)throw new Error('Audio rendering unsupported');
-  const sr=32000,beat=60/tr.bpm,bar=beat*4,bars=16,length=Math.round(sr*bar*bars);
+  const sr=32000,beat=60/tr.bpm,bar=beat*4,bars=16,length=Math.round(sr*bar*bars),retro=!!tr.retro;
   const ac=new Offline(2,length,sr);
   const mix=ac.createGain();mix.gain.value=.84;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=16;comp.ratio.value=3;comp.attack.value=.006;comp.release.value=.13;mix.connect(comp);comp.connect(ac.destination);
@@ -393,6 +434,7 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   function bass(t,n,d,amp){tone(t,n,d,amp,'triangle',750);tone(t,n,d,amp*.15,'sawtooth',850);}
   function chord(t,c,d,gain){for(let j=1;j<c.length;j++){tone(t,c[j],d,gain,'sawtooth',1550,(j-2.5)*.18,-5);tone(t,c[j],d,gain*.66,'triangle',2100,(2.5-j)*.18,5);}}
   function pluck(t,n,d,gain,p){tone(t,n,d,gain,'triangle',4200,p);tone(t,n+12,d*.72,gain*.19,'sine',5000,p);if(t+beat*.76<length/sr)tone(t+beat*.75,n,d*.7,gain*.12,'triangle',2300,-p);}
+  function retroLead(t,n,d,gain,p){tone(t,n,d,gain*.72,'sawtooth',3500,p,-7);tone(t,n,d,gain*.60,'sawtooth',3000,-p,7);tone(t,n+12,d*.8,gain*.36,'triangle',4800,0);if(t+beat*.76<length/sr)tone(t+beat*.75,n,d*.65,gain*.13,'triangle',2200,-p);}
   for(let b=0;b<bars;b++){
    const t=b*bar, c=tr.chords[b%4], m=tr.melody[b%4], part=Math.floor(b/4);
    // Four-on-the-floor rhythm with syncopated percussion and short fills.
@@ -408,11 +450,17 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
     bass(a+beat*.49,n,beat*.38,.20);
     if((tr.style===1||tr.style===3)&&part>0&&k%2===0)bass(a+beat*.79,c[0]+12,beat*.13,.1);
     if(tr.style===4&&k%2===0)bass(a+beat*.22,c[0]+12,beat*.18,.12);
+    if(retro&&part!==2&&k%2===0)bass(a+beat*.20,c[0]+12,beat*.18,.095);
    }
    // House stabs, syncopated disco accents, and a distinct electro pattern.
    const stabs=tr.style===2||tr.style===4?[.5,1.25,2.5,3.25]:tr.style===1||tr.style===5?[.5,1.75,2.5,3.5]:[.5,1.5,2.5,3.5];
    for(const p of stabs)chord(t+p*beat,c,beat*(tr.style===1?.28:.36),part===2?.026:.035);
-   if(tr.style===3&&part===2){for(let k=0;k<8;k++)pluck(t+k*beat*.5,m[(k+b)%8],beat*.32,.07,k%2?.32:-.32);}
+   if(retro){
+    if(part===2){for(let k=0;k<8;k++)pluck(t+k*beat*.5,m[(k+b)%8],beat*.36,.085,k%2?.3:-.3);}
+    else {const rhythm=tr.style===7?[0,.5,1,1.75,2.25,3,3.5]:tr.style===8?[0,.75,1.5,2,2.75,3.5]:[0,.5,1.25,1.75,2.5,3,3.5];rhythm.forEach((p,j)=>retroLead(t+p*beat,m[(j+(b%2?1:0))%8],beat*(j%3===0?.43:.29),part===0?.075:.105,j%2?.25:-.25));}
+    if(part===1||part===3)for(let j=1;j<c.length;j++)tone(t+beat*.06,c[j],bar*.90,.010,'triangle',1850,(j-2.5)*.18);
+   }
+   else if(tr.style===3&&part===2){for(let k=0;k<8;k++)pluck(t+k*beat*.5,m[(k+b)%8],beat*.32,.07,k%2?.32:-.32);}
    else if(part===0){for(const p of [1.5,3.5])pluck(t+p*beat,m[p===1.5?2:4],beat*.32,.07,.25);}
    else if(part===2){for(const [p,n] of [[.5,0],[1.5,2],[2.5,3],[3.25,4]])pluck(t+p*beat,m[n],beat*.32,.095,-.22);}
    else {
@@ -439,10 +487,10 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   finally{if(rendering===job)rendering=null;}
  }
  function stopSource(remember=true){if(!source)return;const old=source;source=null;if(remember&&context&&old.buffer)offset=(offset+context.currentTime-started)%old.buffer.duration;old.onended=null;try{old.stop();}catch(e){}try{old.disconnect();}catch(e){} }
- function pause(keepDesired=false){if(!keepDesired)desired=false;++token;playing=false;loading=false;stopSource(true);show();}
+ function pause(keepDesired=false){if(!keepDesired)desired=false;++token;playing=false;loading=false;stopSource(true);unloadSpotify();show();}
  function ensureContext(){if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error('Audio unsupported');context=new Audio();master=context.createGain();master.gain.value=level()*(ducked?.13:1)*.85;master.connect(context.destination);}}
  async function play(){
-  desired=true;const t=++token;playing=false;loading=true;show('Готовлю музыку…');
+  desired=true;if(mode==='spotify'){++token;playing=false;loading=false;stopSource(false);show();loadSpotify();return;}unloadSpotify();const t=++token;playing=false;loading=true;show('Готовлю музыку…');
   try{
    ensureContext();
    if(context.state!=='running')await context.resume();
@@ -451,24 +499,29 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
    if(t!==token||!desired||index!==current)return;
    const node=context.createBufferSource();source=node;node.buffer=b;node.loop=true;node.connect(master);
    offset=offset%b.duration;started=context.currentTime;node.start(0,offset);node.stop(started+Math.max(.1,b.duration*3-offset));
-   node.onended=()=>{if(source===node&&playing&&desired){source=null;try{node.disconnect()}catch(e){}offset=0;current=(current+1)%tracks.length;play();}};
+   node.onended=()=>{if(source===node&&playing&&desired){source=null;try{node.disconnect()}catch(e){}offset=0;current=nextTrack();play();}};
    playing=true;loading=false;setGain();show();
   }catch(e){if(t===token){stopSource(false);desired=false;playing=false;loading=false;show('Не удалось включить музыку. Попробуй ещё раз.');}}
  }
  toggle.addEventListener('change',()=>{if(!toggle.checked)pause();else play();});
- function choose(index){if(!Number.isInteger(index)||index<0||index>=tracks.length)return;const resume=desired;++token;playing=false;loading=false;stopSource(false);offset=0;current=index;if(resume)play();else show();}
- next.addEventListener('click',()=>choose((current+1)%tracks.length));
+ function choose(index){if(mode==='spotify'||!Number.isInteger(index)||!pool().includes(index))return;const resume=desired;++token;playing=false;loading=false;stopSource(false);offset=0;current=index;if(resume)play();else show();}
+ next.addEventListener('click',()=>choose(nextTrack()));
  choice.addEventListener('change',()=>choose(Number(choice.value)));
+ modeChoice.addEventListener('change',()=>{const target=modeChoice.value;if(!['retro','all','spotify'].includes(target)||target===mode)return;++token;playing=false;loading=false;stopSource(false);unloadSpotify();offset=0;mode=target;
+  if(mode!=='spotify'){const p=pool();if(!p.includes(current))current=p[0];updateTrackOptions();}
+  if(desired)play();else show();
+ });
+ spotifyChoice.addEventListener('change',()=>{const index=Number(spotifyChoice.value);if(!Number.isInteger(index)||!playlists[index])return;spotifyIndex=index;unloadSpotify();show();if(desired)loadSpotify();});
  // Chrome may require a real user gesture before audio is allowed.
  function autoStart(event){
-  if(!desired||!event.isTrusted||toggle.closest('label').contains(event.target)||next.contains(event.target)||choice.contains(event.target))return;
+  if(mode==='spotify'||!desired||!event.isTrusted||toggle.closest('label').contains(event.target)||next.contains(event.target)||choice.contains(event.target)||modeChoice.contains(event.target))return;
   if(!playing&&!loading)play();
   else if(context&&context.state!=='running')context.resume().catch(()=>{});
  }
  document.addEventListener('click',autoStart,true);
  document.addEventListener('keydown',autoStart,true);
  window.addEventListener('pagehide',()=>pause(true));
- window.addEventListener('pageshow',()=>{if(desired&&!playing&&!loading){try{ensureContext();if(context.state==='running')play();}catch(e){}}});
+ window.addEventListener('pageshow',()=>{if(desired&&!playing&&!loading){if(mode==='spotify'){show();loadSpotify();return;}try{ensureContext();if(context.state==='running')play();}catch(e){}}});
  show();
  try{ensureContext();if(context.state==='running')play();}
  catch(e){desired=false;show('Музыка не поддерживается этим браузером.');}
