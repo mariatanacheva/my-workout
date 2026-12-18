@@ -46,7 +46,22 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
 </style>
 
 <style>
-#musicPanel{position:sticky;top:0;z-index:5;background:Canvas;border:1px solid #8885;border-radius:14px;padding:10px 12px;margin:12px 0;box-shadow:0 2px 8px #0001}
+#musicPanel{border:1px solid #8885;border-radius:14px;padding:10px 12px;margin:12px 0}
+.foldout{margin:12px 0;border:1px solid #8884;border-radius:12px;padding:0 12px}
+.foldout summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;font-size:14px}
+.foldout[open]{padding-bottom:10px}
+.foldout[hidden]{display:none!important}
+.settings{border-color:#8883;margin:10px 0 12px}
+.settings summary{font-weight:500}
+.settings-group{padding:12px 0;border-top:1px solid #8884}
+.settings-group b{font-size:14px}
+.settings-group #test{margin-top:8px;font-size:14px}
+.settings-body .row button{font-size:14px}
+.settings-body .row label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.settings-body .row label:first-child{flex:1 1 100%}
+.settings-body input[type="checkbox"]{width:18px;height:18px}
+#keepAwakeToggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+
 .music-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .music-title{flex:1 1 105px;min-width:90px;line-height:1.2}
 .music-title b{display:block;font-size:14px}
@@ -63,31 +78,47 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
 <main>
 <h1>Мои тренировки</h1>
 <p class="muted">Недельная программа · силовые упражнения и голосовая растяжка</p>
-<div id="keepAwakePanel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #8885;border-radius:14px;padding:12px;margin:12px 0"><button type="button" id="keepAwakeToggle" aria-pressed="false" style="flex:0 1 auto">Включить удержание экрана</button><span id="keepAwakeStatus" role="status" class="small" style="flex:1;min-width:130px">Обычный режим экрана</span></div>
+<details id="settings" class="foldout settings">
+ <summary>⚙ Настройки</summary>
+ <div class="settings-body">
+ <div id="keepAwakePanel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #8885;border-radius:14px;padding:12px;margin:12px 0"><button type="button" id="keepAwakeToggle" aria-pressed="true" style="flex:0 1 auto">Выключить удержание экрана</button><span id="keepAwakeStatus" role="status" class="small" style="flex:1;min-width:130px">Запрашиваю удержание экрана…</span></div>
 
-<section id="musicPanel" aria-label="Музыка для тренировки">
+
+ <section id="musicPanel" aria-label="Музыка для тренировки">
  <div class="music-row">
   <div class="music-title"><b>Музыка для тренировки</b><span id="musicTrack">Dance Pulse</span></div>
-  <button type="button" id="musicToggle" aria-pressed="false">▶ Включить</button>
+  <button type="button" id="musicToggle" aria-pressed="true">⏸ Выключить</button>
   <button type="button" id="musicNext" aria-label="Следующий трек" title="Следующий трек">⏭</button>
  </div>
  <label class="music-volume"><span>Громкость</span><input type="range" id="musicVolume" min="0" max="100" step="1" value="45"><span id="musicVolumeLabel">45%</span></label>
- <p id="musicStatus" role="status"></p>
+ <p id="musicStatus" role="status">Начнётся после первого касания</p>
 </section>
-<nav class="tabs" id="days" role="tablist" aria-label="День недели"></nav>
-<p id="dayInfo" class="day-info" role="status"></p>
-<section id="workoutSection" aria-label="Основные упражнения">
-<div class="workout-head"><h2>1. Основная тренировка</h2><button id="resetWorkout" type="button">Сбросить отметки</button></div>
-<p id="workoutSummary" class="workout-summary" aria-live="polite"></p><div class="track workout-bar"><div id="workoutBar" class="bar"></div></div>
-<p id="workoutNote" class="subnote"></p><div id="workoutList"></div><h3 id="queueTitle" class="queue-title">Очередь упражнений</h3><ol id="workoutQueue" class="queue" aria-label="Очередь упражнений"></ol>
-<button class="primary jumpstretch" id="jumpStretch" type="button">Перейти к растяжке ↓</button>
-</section>
-<section id="stretchSection" class="stretch-divider"><h2>2. Растяжка с таймером</h2><p class="muted">30 секунд на каждую позицию · голосовые инструкции · смена фотографий</p>
-<div class="row">
+
+ <div class="settings-group">
+ <b>Растяжка</b>
+ <div class="row">
 <label>Пауза для смены позы <select id="rest"><option value="5">5 сек.</option><option value="10" selected>10 сек.</option><option value="15">15 сек.</option></select></label>
 <label><input id="voice" type="checkbox" checked> Голос</label>
 <label><input id="sound" type="checkbox" checked> Сигнал</label>
 </div>
+ <button id="test" type="button">Проверить голос и звук</button>
+ </div>
+ <div class="settings-group">
+ <b>Сброс прогресса</b>
+ <div class="row"><button id="resetWorkout" type="button">Сбросить отметки тренировки</button><button id="reset" type="button">Сбросить таймер растяжки</button></div>
+ </div>
+ </div>
+</details>
+<nav class="tabs" id="days" role="tablist" aria-label="День недели"></nav>
+<p id="dayInfo" class="day-info" role="status"></p>
+<section id="workoutSection" aria-label="Основные упражнения">
+<div class="workout-head"><h2>1. Основная тренировка</h2></div>
+<p id="workoutSummary" class="workout-summary" aria-live="polite"></p><div class="track workout-bar"><div id="workoutBar" class="bar"></div></div>
+<p id="workoutNote" class="subnote"></p><div id="workoutList"></div><details id="queueDetails" class="foldout"><summary>Очередь упражнений</summary><ol id="workoutQueue" class="queue" aria-label="Очередь упражнений"></ol></details>
+<button class="primary jumpstretch" id="jumpStretch" type="button">Перейти к растяжке ↓</button>
+</section>
+<section id="stretchSection" class="stretch-divider"><h2>2. Растяжка с таймером</h2><p class="muted">30 секунд на каждую позицию · голосовые инструкции · смена фотографий</p>
+
 <div class="panel">
 <div id="phase">Готово к старту</div>
 <div id="name"></div>
@@ -102,23 +133,23 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
 <button class="primary" id="start">Начать</button>
 <button id="skip">Пропустить сейчас</button>
 <button class="warn" id="omit">Исключить сегодня</button>
-<button id="reset">Сброс</button>
+
 </div>
 <p class="muted" id="next"></p>
 <p class="muted" id="status" role="status"></p>
-<button id="test">Проверить голос и звук</button>
+
 </div>
 <p id="total" class="muted"></p><p id="photoStatus" class="muted" role="status">Подготовка фотографий…</p>
-<details open>
-<summary><b>Выбор упражнений</b> — сними галочку, если не хочешь делать упражнение сегодня</summary>
+<details class="foldout">
+<summary>Выбор упражнений для растяжки</summary>
 <div id="picker" class="grid"></div>
 </details>
-<details open>
-<summary><b>Порядок упражнений</b></summary>
+<details class="foldout">
+<summary>Порядок растяжки</summary>
 <ol id="list"></ol>
 </details>
-<p class="muted">Фотографии загружаются заранее при открытии таймера и остаются в памяти страницы. Если сайт и браузер разрешают, фотографии также сохраняются локально для следующих открытий. Если источник недоступен, показывается резервная схема. Сторону упражнения определяй по названию, а не по фотографии.</p>
-<p class="muted">Оставь страницу открытой и экран включённым. Голос зависит от поддержки русского языка на устройстве. Растягивайся до лёгкого натяжения, без боли.</p>
+<details class="foldout"><summary>Подсказки</summary><p class="muted">Фотографии загружаются заранее при открытии таймера и остаются в памяти страницы. Если сайт и браузер разрешают, фотографии также сохраняются локально для следующих открытий. Если источник недоступен, показывается резервная схема. Сторону упражнения определяй по названию, а не по фотографии.</p>
+<p class="muted">Оставь страницу открытой и экран включённым. Голос зависит от поддержки русского языка на устройстве. Растягивайся до лёгкого натяжения, без боли.</p></details>
 </section></main>
 <script>
 const baseSeq=[
@@ -157,14 +188,14 @@ let dayKey=['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()],seq=
 const selections=Object.fromEntries(dayPlans.map(d=>[d.key,new Set(d.ids)]));
 const plan=()=>dayPlans.find(d=>d.key===dayKey);
 const $=id=>document.getElementById(id);
-let i=0,phase='ready',running=false,deadline=0,remaining=30000,tickId=null,spoken=-1,ctx=null,wake=null,wakeRequest=0;
+let i=0,phase='ready',running=false,deadline=0,remaining=30000,tickId=null,spoken=-1,ctx=null;
 const rest=()=>Number($('rest').value); const dur=()=>phase==='rest'?rest()*1000:30000;
 const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 function audio(){if(!$('sound').checked)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=.13;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.stop(ctx.currentTime+.2)}catch(e){}}
 function stopSpeech(){if('speechSynthesis' in window)speechSynthesis.cancel();window.gymMusic?.clearDuck();}
 function say(t){if(!$('voice').checked)return;if(!('speechSynthesis' in window)){ $('status').textContent='Голос недоступен в этом браузере. Используй звуковой сигнал.';return;}let duckId;try{stopSpeech();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=1.03;let v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ru'));if(v)u.voice=v;duckId=window.gymMusic?.duckSpeech(t);u.onstart=()=>{duckId=window.gymMusic?.duckSpeech(t);};u.onend=()=>window.gymMusic?.endDuck(duckId);u.onerror=()=>{window.gymMusic?.endDuck(duckId);$('status').textContent='Не удалось озвучить. Проверь русский голос или используй сигнал.'};speechSynthesis.speak(u)}catch(e){window.gymMusic?.endDuck(duckId);$('status').textContent='Голос недоступен.'}}
-async function lock(){const request=++wakeRequest;try{if(navigator.wakeLock&&running){const w=await navigator.wakeLock.request('screen');if(running&&request===wakeRequest)wake=w;else await w.release()}}catch(e){}}
-function unlock(){++wakeRequest;if(wake){wake.release().catch(()=>{});wake=null}}
+
+
 function svgWrap(title,body){return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fafffd"/><stop offset="1" stop-color="#edf7f2"/></linearGradient></defs><rect width="400" height="300" rx="24" fill="url(#g)"/><rect x="18" y="18" width="364" height="264" rx="18" fill="#ffffff" stroke="#9fc3b6"/><text x="200" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#17463c">${title}</text>${body}</svg>`}
 const C={body:'#2b5f55',accent:'#25836c'};
 function line(x1,y1,x2,y2,w=6,c=C.body){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}
@@ -225,14 +256,14 @@ function render(){const item=current(),empty=!item,active=phase==='work'||phase=
  const n=seq.length;$('total').textContent=`${n} позиций · ${fmt(n*30+Math.max(0,n-1)*rest())} при паузе ${rest()} сек.`;$('dayInfo').textContent=plan().title+(plan().ids.length?'':' · при желании выбери лёгкую растяжку ниже');
  document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.day===dayKey)));document.querySelectorAll('#picker input').forEach(cb=>{cb.disabled=active;cb.checked=selections[dayKey].has(cb.dataset.id)});
  Array.from($('list').children).forEach((el,j)=>{const id=el.dataset.id;el.className=skippedToday.has(id)?'skipped':completed.has(id)?'done':phase!=='done'&&j===i?'active':''});updateVisual();}
-function finish(){running=false;clearInterval(tickId);phase='done';remaining=0;unlock();audio();say('Растяжка завершена.');render();}
+function finish(){running=false;clearInterval(tickId);phase='done';remaining=0;audio();say('Растяжка завершена.');render();}
 function begin(p,announce=true){phase=p;remaining=dur();deadline=performance.now()+remaining;spoken=-1;if(announce){audio();say(p==='rest'?'Следующее: '+current().name+'. '+current().hint:'Начали. '+current().name);}render();}
 function advance(){if(phase==='rest'){begin('work');return;}completed.add(current().id);if(i>=seq.length-1){finish();return;}i++;begin('rest');}
 function tick(){if(!running)return;remaining=Math.max(0,deadline-performance.now());if(remaining<=0){advance();return;}let s=Math.ceil(remaining/1000);if(phase==='work'&&s<=3&&s!==spoken){spoken=s;say(['','Один','Два','Три'][s]);}render();}
-function start(){if(running){remaining=Math.max(0,deadline-performance.now());running=false;clearInterval(tickId);stopSpeech();unlock();render();return;}if(phase==='done')reset();if(!current())return;running=true;if(phase==='ready'){begin('work');}else{deadline=performance.now()+remaining;say('Продолжаем.');render();}lock();clearInterval(tickId);tickId=setInterval(tick,100);}
-function reset(){running=false;clearInterval(tickId);stopSpeech();unlock();spoken=-1;buildPicker();rebuild();render();}
+function start(){if(running){remaining=Math.max(0,deadline-performance.now());running=false;clearInterval(tickId);stopSpeech();render();return;}if(phase==='done')reset();if(!current())return;running=true;if(phase==='ready'){begin('work');}else{deadline=performance.now()+remaining;say('Продолжаем.');render();}clearInterval(tickId);tickId=setInterval(tick,100);}
+function reset(){running=false;clearInterval(tickId);stopSpeech();spoken=-1;buildPicker();rebuild();render();}
 function skipNow(omit=false){const item=current();if(!item||phase==='done')return;skippedToday.add(item.id);if(omit)selections[dayKey].delete(item.id);if(i===seq.length-1){finish();return;}i++;if(phase==='ready'){remaining=30000;render();return;}begin('rest',running);}
-$('start').onclick=start;$('reset').onclick=reset;$('skip').onclick=()=>skipNow(false);$('omit').onclick=()=>skipNow(true);$('test').onclick=()=>{audio();say('Голосовой таймер готов. Три, два, один. Смена позы.');};$('rest').onchange=render;$('voice').onchange=()=>{if(!$('voice').checked)stopSpeech();};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)lock()});buildTabs();reset();prefetchPhotos();
+$('start').onclick=start;$('reset').onclick=reset;$('skip').onclick=()=>skipNow(false);$('omit').onclick=()=>skipNow(true);$('test').onclick=()=>{audio();say('Голосовой таймер готов. Три, два, один. Смена позы.');};$('rest').onchange=render;$('voice').onchange=()=>{if(!$('voice').checked)stopSpeech();};buildTabs();reset();prefetchPhotos();
 </script><script>
 const exerciseLibrary={"warm": {"id": "warm", "name": "Разминка", "en": "Warm-up", "sets": 1, "dose": "5 минут", "hint": "Ходьба или велотренажёр. Если пришла пешком в горку, достаточно лёгких разминочных подходов.", "weight": "", "image": "https://d26oc3sg82pgk3.cloudfront.net/files/media/edit/image/54170/article_full%402x.jpg", "source": "https://www.backstage.com/magazine/article/now-casting-gym-tech-brand-shoot-76555/", "credit": "Backstage", "optional": false}, "lat": {"id": "lat", "name": "Тяга верхнего блока", "en": "Lat Pulldown", "sets": 3, "dose": "3 × 8", "hint": "Тяни к верхней части груди, локти вниз. Не раскачивайся.", "weight": "55 lbs", "image": "https://cdn.thehinh.com/2018/07/huong-dan-tap-gym-co-ban-phan-2-lung-4.jpg", "source": "https://www.thehinh.com/2018/07/huong-dan-tap-gym-cho-nu-moi-bat-dau-phan-2-lung.html", "credit": "TheHinh", "optional": false}, "row": {"id": "row", "name": "Горизонтальная тяга", "en": "Seated Cable Row", "sets": 3, "dose": "3 × 8", "hint": "Тяни рукоятку к животу, спина нейтральная.", "weight": "55 lbs", "image": "https://gympassion.vn/upload/news/2018-09-15/4-dong-tac-keo-ta-cho-co-lung-va-bap-tay-sau-san-chac-2-gympassion.vn.jpg", "source": "https://gympassion.vn/tin-tuc/4-dong-tac-keo-ta-cho-co-lung-va-bap-tay-sau-san-chac-181.html", "credit": "Gym Passion", "optional": false}, "chest": {"id": "chest", "name": "Жим от груди", "en": "Chest Press", "sets": 3, "dose": "3 × 10", "hint": "Рукоятки на уровне груди, не блокируй локти.", "weight": "~50 lbs", "image": "https://strengthwarehouseusa.com/cdn/shop/products/MuscleDEliteLineMDE-01ChestPressFinish.jpg?v=1643292018&width=1000", "source": "https://strengthwarehouseusa.com/products/muscle-d-fitness-mde-01-chest-press", "credit": "Strength Warehouse USA", "optional": false}, "press": {"id": "press", "name": "Жим гантелей стоя", "en": "Neutral-grip Dumbbell Press", "sets": 3, "dose": "3 × 10", "hint": "Ладони друг к другу весь подход, без разворота кистей. На фото пример обычного жима; сохраняй нейтральный хват.", "weight": "Лёгкие гантели", "image": "https://dlwgbkerbgsekrgxidiq.supabase.co/storage/v1/object/public/blog-images/exercises/a26f87e1-fcb3-4c31-8673-20c4bfd63f92.png", "source": "https://mujer.eresfitness.com/en/exercises/dumbbell-standing-palms-in-press", "credit": "Техника нейтрального хвата", "optional": false}, "lateral": {"id": "lateral", "name": "Подъём гантелей в стороны", "en": "Lateral Raise", "sets": 3, "dose": "3 × 8", "hint": "Локти мягкие, поднимай до уровня плеч без рывка.", "weight": "0,5–1 кг / рука", "image": "https://media2.popsugar-assets.com/files/2014/03/26/028/n/1922729/b5eccac27f297bf0_lateral-raise.xxxlarge_2x/i/Circuit-3-Move-2-Lateral-Raises.jpg", "source": "https://www.popsugar.com/fitness/photo-gallery/34450878/image/34451321/Circuit-3-Move-2-Lateral-Raises", "credit": "PS Fitness", "optional": false}, "fly": {"id": "fly", "name": "Разведение гантелей в наклоне сидя", "en": "Seated Reverse Fly", "sets": 2, "dose": "2 × 8", "hint": "Наклонись вперёд, подними руки в стороны, не поднимай плечи.", "weight": "0–0,5 кг / рука", "image": "https://photobooth.cdn.sports.ru/preset/post/5/d3/f73ab60bd4e62a7573782a36face8.png?f=webp&q=90&s=2x&w=730", "source": "https://www.sports.ru/health/blogs/3279001.html", "credit": "Sports.ru", "optional": false}, "straight": {"id": "straight", "name": "Тяга прямыми руками", "en": "Straight-arm Pulldown", "sets": 2, "dose": "2 × 12", "hint": "Верхний блок, канат. Мягкие локти, тяни к бёдрам. Пропусти, если спина устала.", "weight": "Минимальный вес", "image": "https://files.worldgymtaiwan.com/CKEDITOR%2F8da3e999-9fa4-4542-b2d4-9f7eaa676b40%2Flatissimus-dorsi-training-straight-arm-pulldown.webp", "source": "https://www.worldgymtaiwan.com/blog/workouts/weight-training/5-exercises-for-latissimus-dorsi", "credit": "World Gym", "optional": true}, "legpress": {"id": "legpress", "name": "Жим ногами", "en": "Leg Press", "sets": 3, "dose": "3 × 10", "hint": "Не блокируй колени, не отрывай таз. Только безболезненная амплитуда.", "weight": "70 lbs", "image": "https://d1fitness.com.br/cdn/shop/files/SKU_2059_-_Leg_Press.png?v=1770830318", "source": "https://d1fitness.com.br/products/leg-press", "credit": "D1Fitness", "optional": false}, "curl": {"id": "curl", "name": "Сгибание ног сидя", "en": "Seated Leg Curl", "sets": 3, "dose": "3 × 10", "hint": "Сгибай колени плавно, спина прижата.", "weight": "~50 lbs", "image": "https://strengthwarehouseusa.com/cdn/shop/products/MuscleDEliteLineMDE-11SeatedLegCurlFinish_700x700.jpg?v=1643538811", "source": "https://strengthwarehouseusa.com/products/muscle-d-fitness-mde-11-seated-leg-curl", "credit": "Strength Warehouse USA", "optional": false}, "extension": {"id": "extension", "name": "Разгибание ног", "en": "Leg Extension", "sets": 3, "dose": "3 × 10", "hint": "Без боли в коленях; не выпрямляй с рывком. При дискомфорте пропусти.", "weight": "~50 lbs", "image": "https://www.skelcore.com/cdn/shop/articles/quad-extension-machine-techniques-for-knee-health-and-strength_20251223231130_20251223_640x550_crop_center.jpg?v=1767574813", "source": "https://www.skelcore.com/blogs/news/quad-extension-machine-techniques-for-knee-health-and-strength-that-smart-gym-owners-rely-on", "credit": "Skelcore", "optional": false}, "donkey": {"id": "donkey", "name": "Отведение ноги на коврике", "en": "Donkey Kicks", "sets": 3, "dose": "3 × 12 на каждую ногу", "hint": "Колено согнуто на 90°, пятка к потолку. Не прогибай поясницу. При боли в коленях — стоя с опорой.", "weight": "Без веса", "image": "https://media3.popsugar-assets.com/files/2014/08/25/818/n/1922729/8f23058aede0f875_bent-knee-donkey-kick/i/Bent-Knee-Donkey-Kick.jpg", "source": "https://www.popsugar.com/fitness/photo-gallery/35558622/image/35558623/Bent-Knee-Donkey-Kick", "credit": "PS Fitness", "optional": false}, "pallof": {"id": "pallof", "name": "Pallof Press", "en": "Pallof Press", "sets": 2, "dose": "2 × 10 на каждую сторону", "hint": "Блок на высоте груди. Стой боком, выпрями руки на 2 секунды. Корпус и ноги неподвижны.", "weight": "Минимальный вес", "image": "https://cdn.motra.com/exercise-assets/51ea545cbc/thumbnailOriginal.jpg", "source": "https://motra.com/exercises/cablePallofPress", "credit": "Motra", "optional": false}, "bike": {"id": "bike", "name": "Велотренажёр", "en": "Stationary Bike", "sets": 1, "dose": "20–25 минут", "hint": "Умеренный темп. После ходьбы в горку можно сократить до 5–10 минут или пропустить.", "weight": "", "image": "https://d26oc3sg82pgk3.cloudfront.net/files/media/edit/image/54170/article_full%402x.jpg", "source": "https://www.backstage.com/magazine/article/now-casting-gym-tech-brand-shoot-76555/", "credit": "Backstage", "optional": false}, "hang": {"id": "hang", "name": "Вис с опорой ногами", "en": "Assisted Dead Hang", "sets": 3, "dose": "3 × 10–15 сек.", "hint": "Оставляй часть веса на ногах, не виси до отказа. Без боли в плечах.", "weight": "", "image": "https://static.bodyspec.com/tr/6e/01/6e01337c7afc6a89?f=jpg&h=683&w=1024", "source": "https://www.bodyspec.com/blog/post/benefits_of_hanging_for_strength_and_spine_health", "credit": "BodySpec", "optional": false}, "carry": {"id": "carry", "name": "Прогулка фермера", "en": "Farmer’s Carry", "sets": 2, "dose": "2 × 30 сек.", "hint": "Лёгкие гантели, спина прямая, не сутулься.", "weight": "Лёгкие гантели", "image": "https://ik.imagekit.io/02fmeo4exvw/expert-articles/2016/08%20-%20Expert%20Articles%20/2016-25-08-exercises-every-woman-should-do-01.jpg", "source": "https://www.acefitness.org/resources/everyone/blog/6072/5-exercises-to-challenge-your-core/", "credit": "ACE Fitness", "optional": true}, "plank": {"id": "plank", "name": "Планка", "en": "Forearm Plank", "sets": 3, "dose": "3 × 20 сек.", "hint": "Локти под плечами, живот напряжён. Если пресс устал, пропусти.", "weight": "", "image": "https://cdn.grid.id/crop/0x0%3A0x0/smart/filters%3Aformat%28webp%29%3Aquality%28100%29/photo/2020/02/14/2615761719.jpg", "source": "https://health.grid.id/read/352948340/healthy-move-ingin-punggung-dan-perut-lebih-kuat-lupakan-sit-up-ganti-dengan-plank-position", "credit": "Grid Health", "optional": false}, "cat": {"id": "cat", "name": "Кошка-корова", "en": "Cat–Cow", "sets": 1, "dose": "10 повторений", "hint": "На выдохе округли спину, на вдохе мягко прогнись. Без боли.", "weight": "", "image": "https://cdn.shopify.com/s/files/1/0802/3703/5847/files/10-Asanas_Katze-Kuh2.jpg?v=1715341027", "source": "https://www.greenyogashop.ch/blogs/magazin/10-asanas-fuer-anfaenger", "credit": "Green Yoga Shop", "optional": false}, "bird": {"id": "bird", "name": "Bird Dog", "en": "Bird Dog", "sets": 2, "dose": "2 × 8 на сторону", "hint": "На четвереньках вытягивай противоположные руку и ногу, таз неподвижен.", "weight": "", "image": "https://spartanfitness.ca/cdn/shop/products/gf-ftmat_pu2.jpg?v=1515435190&width=5000", "source": "https://spartanfitness.ca/products/gofit-fitness-mat-2x6-with-carry-handle", "credit": "Spartan Fitness", "optional": false}, "hip": {"id": "hip", "name": "Ягодичный мостик на скамейке", "en": "Hip Thrust", "sets": 3, "dose": "3 × 12", "hint": "Лопатки на устойчивой скамье, стопы на полу. Начни без веса; лёгкую гирю держи на тазу через мягкую прокладку.", "weight": "Без веса / лёгкая гиря", "image": "https://bellabooty.com/cdn/shop/articles/983A0147.jpg", "source": "https://bellabooty.com", "credit": "Bellabooty", "optional": false}, "calf": {"id": "calf", "name": "Подъём на носки", "en": "Calf Raises", "sets": 3, "dose": "3 × 15", "hint": "Держись за устойчивую опору. Поднимай и опускай пятки плавно.", "weight": "Без веса", "image": "https://cdn.shopify.com/s/files/1/0939/6823/6867/files/Calf-Raises-strech.webp?v=1770731382", "source": "https://therunningoutlet.co.uk/blogs/the-running-hub/stretches-for-shin-splints", "credit": "The Running Outlet", "optional": false}, "crunch": {"id": "crunch", "name": "Молитва на блоке", "en": "Cable Crunch", "sets": 2, "dose": "2–3 × 10", "hint": "Верхний блок с канатом, мягкая опора под колени. Сближай рёбра и таз, не тяни руками. При боли в коленях — Pallof Press вместо него.", "weight": "Лёгкий вес", "image": "https://www.womenfitness.net/img2017/components/Cable-Crunches.jpg", "source": "https://www.womenfitness.net/wfmember/programs/strength/cable_crunches.php", "credit": "Women Fitness", "optional": false}};
 const workoutDays={"mon": ["warm", "lat", "row", "chest", "press", "lateral", "fly", "straight"], "tue": ["warm", "legpress", "curl", "extension", "pallof", "donkey"], "wed": ["bike", "hang", "carry", "plank", "cat", "bird"], "thu": ["warm", "lat", "row", "chest", "press", "lateral", "fly"], "fri": ["warm", "legpress", "curl", "hip", "calf", "crunch"], "sat": [], "sun": [], "all": []};
@@ -247,7 +278,7 @@ const gymPhotos=new Map();
 function loadGymPhoto(url){if(!gymPhotos.has(url)){gymPhotos.set(url,loadImage(url).then(im=>im.src).catch(()=>null))}return gymPhotos.get(url)}
 function isDone(id){const r=recordFor(id),e=exerciseLibrary[id];return !r.skip&&Array.from({length:e.sets},(_,j)=>!!r.sets[j]).every(Boolean)}
 function pendingQueue(){const ids=workoutDays[dayKey]||[],state=getWorkoutState();const pending=ids.filter(id=>!recordFor(id).skip&&!isDone(id));const stored=Array.isArray(state._queue)?state._queue:[];const ordered=[...new Set(stored.filter(id=>pending.includes(id)))];for(const id of pending)if(!ordered.includes(id))ordered.push(id);state._queue=ordered;return ordered;}
-function workoutProgress(){const ids=workoutDays[dayKey]||[];let done=0,skip=0;for(const id of ids){const r=recordFor(id);if(r.skip)skip++;else if(isDone(id))done++;}const pending=pendingQueue();$('workoutSummary').textContent=ids.length?`Выполнено: ${done} из ${ids.length} · Исключено: ${skip} · В очереди: ${pending.length}`:dayKey==='all'?'Полный комплекс растяжки — без силовой части.':'Сегодня отдых. При желании выбери растяжку ниже.';$('workoutBar').style.width=(ids.length?100*(done+skip)/ids.length:0)+'%';$('stretchSection').hidden=pending.length>0;$('jumpStretch').hidden=pending.length>0;$('queueTitle').hidden=!ids.length;}
+function workoutProgress(){const ids=workoutDays[dayKey]||[];let done=0,skip=0;for(const id of ids){const r=recordFor(id);if(r.skip)skip++;else if(isDone(id))done++;}const pending=pendingQueue();$('workoutSummary').textContent=ids.length?`Выполнено: ${done} из ${ids.length} · Исключено: ${skip} · В очереди: ${pending.length}`:dayKey==='all'?'Полный комплекс растяжки — без силовой части.':'Сегодня отдых. При желании выбери растяжку ниже.';$('workoutBar').style.width=(ids.length?100*(done+skip)/ids.length:0)+'%';$('stretchSection').hidden=pending.length>0;$('jumpStretch').hidden=pending.length>0;$('queueDetails').hidden=!ids.length;}
 function renderQueue(){const ids=workoutDays[dayKey]||[],queue=pendingQueue(),host=$('workoutQueue');host.replaceChildren();const done=ids.filter(id=>isDone(id)),excluded=ids.filter(id=>recordFor(id).skip);for(const id of [...done,...queue,...excluded]){const e=exerciseLibrary[id],r=recordFor(id),li=document.createElement('li'),name=document.createElement('span'),status=document.createElement('span');name.className='qname';name.textContent=e.name;status.className='qstatus';const n=Array.from({length:e.sets},(_,j)=>!!r.sets[j]).filter(Boolean).length;li.className=r.skip?'excluded':isDone(id)?'finished':id===queue[0]?'current':'';status.textContent=r.skip?'Исключено':isDone(id)?'✓ Готово':id===queue[0]?`Сейчас · ${n}/${e.sets}`:`${queue.indexOf(id)+1} · ${n}/${e.sets}`;li.append(name,status);if(r.skip||isDone(id)){const b=document.createElement('button');b.type='button';b.className='restore';b.textContent='Вернуть';b.onclick=()=>{if(phase==='work'||phase==='rest'){if(!confirm('Вернуться к основной тренировке? Таймер растяжки будет сброшен.'))return;reset();}if(r.skip){r.skip=false;if(isDone(id))r.sets=[];}else r.sets=[];const q=pendingQueue().filter(x=>x!==id);q.push(id);getWorkoutState()._queue=q;persistWorkout();renderWorkout();};li.append(b);}host.append(li);}}
 function scrollWorkout(){const el=$('workoutSection');el.scrollIntoView({behavior:'smooth',block:'start'});}
 function nextWorkout(){persistWorkout();renderWorkout();if(pendingQueue().length)scrollWorkout();else $('jumpStretch').scrollIntoView({behavior:'smooth',block:'center'});}
@@ -269,24 +300,27 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
 </script><script>
 (()=>{
  const button=document.getElementById('keepAwakeToggle'), status=document.getElementById('keepAwakeStatus');
- let desired=false, sentinel=null, pending=false, generation=0;
+ let desired=true, sentinel=null, pending=false, generation=0, active=true;
  function show(message){button.textContent=desired?'Выключить удержание экрана':'Включить удержание экрана';button.setAttribute('aria-pressed',String(desired));status.textContent=message;}
  async function acquire(){
-   if(!desired||pending||document.visibilityState!=='visible'||(sentinel&&!sentinel.released))return;
+   if(!desired||!active||pending||document.visibilityState!=='visible'||(sentinel&&!sentinel.released))return;
    if(!navigator.wakeLock){show('Браузер не поддерживает удержание экрана. Открой файл в Chrome или увеличь время выключения экрана.');return;}
    const token=generation;pending=true;show('Запрашиваю удержание экрана…');
    try{const lock=await navigator.wakeLock.request('screen');
-     if(!desired||token!==generation){await lock.release();return;}
+     if(!desired||!active||token!==generation){await lock.release();return;}
      sentinel=lock;show('Экран удерживается включённым');
      lock.addEventListener('release',()=>{if(sentinel===lock){sentinel=null;if(desired)show('Удержание приостановлено системой. Возврат на страницу или касание повторит запрос.');}});
    }catch(err){if(desired&&token===generation)show('Удержание не удалось. Попробуй Chrome или отключи энергосбережение.');}
    finally{pending=false;if(desired&&token!==generation)acquire();}
  }
- function disable(){desired=false;generation++;const lock=sentinel;sentinel=null;if(lock&&!lock.released)lock.release().catch(()=>{});show('Обычный режим экрана');}
+ function release(){generation++;const lock=sentinel;sentinel=null;if(lock&&!lock.released)lock.release().catch(()=>{});}
+ function disable(){desired=false;release();show('Обычный режим экрана');}
  button.onclick=()=>{if(desired){disable();}else{desired=true;generation++;acquire();}};
  document.addEventListener('visibilitychange',()=>{if(desired&&document.visibilityState==='visible')acquire();});
  document.addEventListener('pointerup',e=>{if(e.target!==button&&desired&&!sentinel&&!pending)acquire();});
- window.addEventListener('pagehide',disable);
+ window.addEventListener('pagehide',()=>{active=false;release();});
+ window.addEventListener('pageshow',()=>{active=true;if(desired)acquire();});
+ acquire();
 })();
 </script>
 <script>
@@ -299,12 +333,12 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   {name:'Neon Drive',bpm:132,chords:[[42,54,57,61,66],[38,50,54,57,62],[45,57,61,64,69],[40,52,56,59,64]],melody:[[66,69,73,78,76,73,69,73],[66,69,74,78,76,74,69,66],[64,69,73,76,81,76,73,69],[64,68,71,76,74,71,68,71]],style:1},
   {name:'Disco Spark',bpm:120,chords:[[43,55,58,62,67],[46,53,58,62,65],[48,55,60,63,67],[41,53,57,60,65]],melody:[[67,70,74,77,74,70,67,74],[65,70,74,77,74,70,65,70],[67,72,75,79,75,72,67,72],[65,69,72,77,72,69,65,72]],style:2}
  ];
- let current=0,playing=false,loading=false,context=null,master=null,source=null,
+ let current=0,desired=true,playing=false,loading=false,context=null,master=null,source=null,
    offset=0,started=0,token=0,buffer=null,bufferIndex=-1,rendering=null,ducked=false,duckTimer=0,duckToken=0;
  try{const value=localStorage.getItem('gym-music-volume');if(value!==null&&Number.isFinite(Number(value)))slider.value=Math.max(0,Math.min(100,Number(value)));}catch(e){}
  const level=()=>Number(slider.value)/100;
  function setGain(){if(!master||!context)return;const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(level()*(ducked?.13:1)*.85,now,.035);}
- function show(msg=''){track.textContent=tracks[current].name;toggle.textContent=loading?'Отмена':playing?'⏸ Пауза':'▶ Включить';toggle.setAttribute('aria-pressed',String(playing));next.disabled=false;volumeLabel.textContent=slider.value+'%';status.textContent=msg;}
+ function show(msg=''){track.textContent=tracks[current].name;toggle.textContent=loading?'Отмена':playing?'⏸ Пауза':desired?'⏸ Выключить':'▶ Включить';toggle.setAttribute('aria-pressed',String(desired));next.disabled=false;volumeLabel.textContent=slider.value+'%';status.textContent=msg||(!playing&&!loading&&desired?'Начнётся после первого касания':'');}
  function duck(seconds=5){const id=++duckToken;ducked=true;clearTimeout(duckTimer);setGain();duckTimer=setTimeout(()=>endDuck(id),Math.max(1,seconds)*1000);return id;}
  function endDuck(id){if(id!==duckToken)return;clearTimeout(duckTimer);ducked=false;setGain();}
  window.gymMusic={duckSpeech:text=>duck(Math.min(35,Math.max(3,text.length/7+2))),endDuck,clearDuck:()=>endDuck(duckToken)};
@@ -385,24 +419,37 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   finally{if(rendering===job)rendering=null;}
  }
  function stopSource(remember=true){if(!source)return;const old=source;source=null;if(remember&&context&&old.buffer)offset=(offset+context.currentTime-started)%old.buffer.duration;old.onended=null;try{old.stop();}catch(e){}try{old.disconnect();}catch(e){} }
- function pause(){++token;playing=false;loading=false;stopSource(true);show();}
+ function pause(keepDesired=false){if(!keepDesired)desired=false;++token;playing=false;loading=false;stopSource(true);show();}
+ function ensureContext(){if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error('Audio unsupported');context=new Audio();master=context.createGain();master.gain.value=level()*(ducked?.13:1)*.85;master.connect(context.destination);}}
  async function play(){
-  const t=++token;playing=false;loading=true;show('Готовлю музыку…');
+  desired=true;const t=++token;playing=false;loading=true;show('Готовлю музыку…');
   try{
-   if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error('Audio unsupported');context=new Audio();master=context.createGain();master.gain.value=level()*(ducked?.13:1)*.85;master.connect(context.destination);}
+   ensureContext();
    if(context.state!=='running')await context.resume();
+   if(t!==token||!desired)return;
    const index=current, b=await getBuffer(index);
-   if(t!==token||index!==current)return;
+   if(t!==token||!desired||index!==current)return;
    const node=context.createBufferSource();source=node;node.buffer=b;node.loop=true;node.connect(master);
    offset=offset%b.duration;started=context.currentTime;node.start(0,offset);node.stop(started+Math.max(.1,b.duration*3-offset));
-   node.onended=()=>{if(source===node&&playing){source=null;try{node.disconnect()}catch(e){}offset=0;current=(current+1)%tracks.length;play();}};
+   node.onended=()=>{if(source===node&&playing&&desired){source=null;try{node.disconnect()}catch(e){}offset=0;current=(current+1)%tracks.length;play();}};
    playing=true;loading=false;setGain();show();
-  }catch(e){if(t===token){stopSource(false);playing=false;loading=false;show('Не удалось включить музыку. Попробуй ещё раз.');}}
+  }catch(e){if(t===token){stopSource(false);desired=false;playing=false;loading=false;show('Не удалось включить музыку. Попробуй ещё раз.');}}
  }
- toggle.addEventListener('click',()=>{if(playing||loading)pause();else play();});
- next.addEventListener('click',()=>{const resume=playing||loading;++token;playing=false;loading=false;stopSource(false);offset=0;current=(current+1)%tracks.length;if(resume)play();else show();});
- window.addEventListener('pagehide',pause);
+ toggle.addEventListener('click',()=>{if(desired)pause();else play();});
+ next.addEventListener('click',()=>{const resume=desired;++token;playing=false;loading=false;stopSource(false);offset=0;current=(current+1)%tracks.length;if(resume)play();else show();});
+ // Chrome may require a real user gesture before audio is allowed.
+ function autoStart(event){
+  if(!desired||!event.isTrusted||toggle.contains(event.target)||next.contains(event.target))return;
+  if(!playing&&!loading)play();
+  else if(context&&context.state!=='running')context.resume().catch(()=>{});
+ }
+ document.addEventListener('click',autoStart,true);
+ document.addEventListener('keydown',autoStart,true);
+ window.addEventListener('pagehide',()=>pause(true));
+ window.addEventListener('pageshow',()=>{if(desired&&!playing&&!loading){try{ensureContext();if(context.state==='running')play();}catch(e){}}});
  show();
+ try{ensureContext();if(context.state==='running')play();}
+ catch(e){desired=false;show('Музыка не поддерживается этим браузером.');}
 })();
 </script>
 </body></html>
