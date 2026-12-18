@@ -60,14 +60,23 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
 .settings-body .row label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .settings-body .row label:first-child{flex:1 1 100%}
 .settings-body input[type="checkbox"]{width:18px;height:18px}
-#keepAwakeToggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.optioncheck,.setcheck{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.optioncheck{padding:4px 2px;font-weight:600}
+.optioncheck input,.setcheck input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none}
+.checkmark{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;border:2px solid #888;border-radius:6px;background:Canvas;color:white;font-size:20px;font-weight:800;line-height:1}
+input:checked+.checkmark{background:#25836c;border-color:#25836c}
+input:checked+.checkmark::after{content:"✓"}
+.optioncheck:focus-within,.setcheck:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+#workoutList .setcheck:has(input:checked){background:#25836c24;border:2px solid var(--accent);font-weight:700}
+.music-choice{display:flex;align-items:center;gap:8px;margin-top:8px}
+.music-choice select{flex:1;min-width:0;padding:8px;font-size:14px}
+
 
 .music-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .music-title{flex:1 1 105px;min-width:90px;line-height:1.2}
 .music-title b{display:block;font-size:14px}
 #musicTrack{display:block;margin-top:3px;font-size:12px;opacity:.76;white-space:nowrap}
-#musicToggle,#musicNext{padding:9px 10px;min-width:44px;white-space:nowrap}
-#musicToggle[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#musicNext{padding:9px 10px;min-width:44px;white-space:nowrap}
 .music-volume{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:12px}
 #musicVolume{width:100%;flex:1;min-width:70px;height:24px;margin:0}
 #musicStatus{font-size:12px;opacity:.8;margin:4px 0 0}
@@ -81,15 +90,16 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
 <details id="settings" class="foldout settings">
  <summary>⚙ Настройки</summary>
  <div class="settings-body">
- <div id="keepAwakePanel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #8885;border-radius:14px;padding:12px;margin:12px 0"><button type="button" id="keepAwakeToggle" aria-pressed="true" style="flex:0 1 auto">Выключить удержание экрана</button><span id="keepAwakeStatus" role="status" class="small" style="flex:1;min-width:130px">Запрашиваю удержание экрана…</span></div>
+ <div id="keepAwakePanel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #8885;border-radius:14px;padding:12px;margin:12px 0"><label class="optioncheck"><input type="checkbox" id="keepAwakeToggle" checked><span class="checkmark" aria-hidden="true"></span><span>Не выключать экран</span></label><span id="keepAwakeStatus" role="status" class="small" style="flex:1;min-width:130px">Запрашиваю удержание экрана…</span></div>
 
 
  <section id="musicPanel" aria-label="Музыка для тренировки">
  <div class="music-row">
-  <div class="music-title"><b>Музыка для тренировки</b><span id="musicTrack">Dance Pulse</span></div>
-  <button type="button" id="musicToggle" aria-pressed="true">⏸ Выключить</button>
+  <div class="music-title"><b>Музыка для тренировки</b><span id="musicTrack">Dance Pulse · 1/9</span></div>
+  <label class="optioncheck"><input type="checkbox" id="musicToggle" checked><span class="checkmark" aria-hidden="true"></span><span>Музыка</span></label>
   <button type="button" id="musicNext" aria-label="Следующий трек" title="Следующий трек">⏭</button>
  </div>
+ <label class="music-choice"><span>Трек</span><select id="musicChoice" aria-label="Выбор музыкального трека"></select></label>
  <label class="music-volume"><span>Громкость</span><input type="range" id="musicVolume" min="0" max="100" step="1" value="45"><span id="musicVolumeLabel">45%</span></label>
  <p id="musicStatus" role="status">Начнётся после первого касания</p>
 </section>
@@ -98,8 +108,8 @@ ol{padding-left:28px}li{padding:7px 4px;border-bottom:1px solid #8883}li.active{
  <b>Растяжка</b>
  <div class="row">
 <label>Пауза для смены позы <select id="rest"><option value="5">5 сек.</option><option value="10" selected>10 сек.</option><option value="15">15 сек.</option></select></label>
-<label><input id="voice" type="checkbox" checked> Голос</label>
-<label><input id="sound" type="checkbox" checked> Сигнал</label>
+<label class="optioncheck"><input id="voice" type="checkbox" checked><span class="checkmark" aria-hidden="true"></span><span>Голос</span></label>
+<label class="optioncheck"><input id="sound" type="checkbox" checked><span class="checkmark" aria-hidden="true"></span><span>Сигнал</span></label>
 </div>
  <button id="test" type="button">Проверить голос и звук</button>
  </div>
@@ -288,9 +298,10 @@ function renderWorkout(){const ids=workoutDays[dayKey]||[],queue=pendingQueue(),
  if(!queue.length){if(ids.length){const message=document.createElement('div');message.className='finished-message';message.innerHTML='<h3>Основная часть завершена!</h3><p>Все упражнения выполнены или исключены. Теперь можно перейти к растяжке.</p>';host.append(message);}workoutProgress();renderQueue();return;}
  const id=queue[0],e=exerciseLibrary[id],r=recordFor(id),card=document.createElement('article');card.className='exercise';card.innerHTML=`<div class="exercise-main"><div class="exercise-title"><div class="small">Текущее упражнение · осталось ${queue.length}</div><h3>${e.name}${e.optional?' (по желанию)':''}</h3><div class="small">${e.en}</div></div><div><img class="exercise-photo" hidden alt="${e.name}"><div class="photo-fail">Загрузка фото…</div></div><div><p class="dose">${e.dose}</p>${e.weight?`<p><b>${e.weight}</b></p>`:''}<p>${e.hint}</p>${e.source?`<a href="${e.source}" target="_blank" rel="noopener noreferrer">Фото / источник: ${e.credit||'Техника'}</a>`:''}</div></div>${e.weight?'<label class="weight">Фактический вес <input type="text" placeholder="необязательно" aria-label="Фактический вес"></label>':''}<div class="sets"></div><p class="small" style="text-align:center">Отметь каждый подход — после последней галочки откроется следующее упражнение.</p><div class="exercise-actions"><button type="button" class="mark-ex primary">Всё выполнено</button><button type="button" class="skip-ex">Пропустить сейчас → в конец очереди</button><button type="button" class="omit-ex warn">Совсем пропустить сегодня</button></div><p class="small defer-note"></p>`;
  const img=card.querySelector('img'),fail=card.querySelector('.photo-fail');if(e.image){loadGymPhoto(e.image).then(src=>{if(!card.isConnected)return;if(src){img.onload=()=>{img.hidden=false;fail.hidden=true;fail.style.display='none'};img.onerror=()=>{img.hidden=true;fail.textContent='Фото недоступно';fail.style.display='flex'};img.src=src;}else fail.textContent='Фото недоступно';});}else fail.textContent='Смотри технику по ссылке';
- const sets=card.querySelector('.sets');for(let j=0;j<e.sets;j++){const label=document.createElement('label');label.className='setcheck';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!r.sets[j];label.append(cb,document.createTextNode(e.sets===1?'Готово':`Подход ${j+1}`));cb.onchange=()=>{r.sets=Array.from({length:e.sets},(_,k)=>k===j?cb.checked:!!r.sets[k]);persistWorkout();if(isDone(id))nextWorkout();else{workoutProgress();renderQueue();}};sets.append(label)}
+ const sets=card.querySelector('.sets');for(let j=0;j<e.sets;j++){const label=document.createElement('label');label.className='setcheck';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!r.sets[j];const checkmark=document.createElement('span');checkmark.className='checkmark';checkmark.setAttribute('aria-hidden','true');label.append(cb,checkmark,document.createTextNode(e.sets===1?'Готово':`Подход ${j+1}`));cb.onchange=()=>{r.sets=Array.from({length:e.sets},(_,k)=>k===j?cb.checked:!!r.sets[k]);persistWorkout();if(isDone(id))advanceAfterCheck();else{workoutProgress();renderQueue();}};sets.append(label)}
  const inp=card.querySelector('.weight input');if(inp){inp.value=r.weight||'';inp.oninput=()=>{r.weight=inp.value;persistWorkout()}}
- card.querySelector('.mark-ex').onclick=()=>{r.sets=Array(e.sets).fill(true);nextWorkout()};const skip=card.querySelector('.skip-ex');skip.onclick=()=>deferWorkout(id);skip.disabled=queue.length===1;card.querySelector('.defer-note').textContent=queue.length===1?'Это последнее упражнение. Можно выполнить его или исключить на сегодня.':'Пропуск сохраняет уже отмеченные подходы. Упражнение вернётся после остальных.';card.querySelector('.omit-ex').onclick=()=>excludeWorkout(id);host.append(card);workoutProgress();renderQueue();}
+ function advanceAfterCheck(){setTimeout(()=>{if(card.isConnected&&isDone(id))nextWorkout();},650);}
+ card.querySelector('.mark-ex').onclick=()=>{r.sets=Array(e.sets).fill(true);card.querySelectorAll('.setcheck input').forEach(cb=>cb.checked=true);persistWorkout();advanceAfterCheck();};const skip=card.querySelector('.skip-ex');skip.onclick=()=>deferWorkout(id);skip.disabled=queue.length===1;card.querySelector('.defer-note').textContent=queue.length===1?'Это последнее упражнение. Можно выполнить его или исключить на сегодня.':'Пропуск сохраняет уже отмеченные подходы. Упражнение вернётся после остальных.';card.querySelector('.omit-ex').onclick=()=>excludeWorkout(id);host.append(card);workoutProgress();renderQueue();}
 $('days').addEventListener('click',e=>{if(e.target.closest('button[data-day]'))renderWorkout()});
 $('resetWorkout').onclick=()=>{if(confirm('Сбросить только отметки и записанные веса выбранного дня?')){if(phase==='work'||phase==='rest')reset();workoutState[workoutKey()]={};persistWorkout();renderWorkout()}};
 $('jumpStretch').onclick=()=>$('stretchSection').scrollIntoView({behavior:'smooth',block:'start'});
@@ -301,7 +312,7 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
 (()=>{
  const button=document.getElementById('keepAwakeToggle'), status=document.getElementById('keepAwakeStatus');
  let desired=true, sentinel=null, pending=false, generation=0, active=true;
- function show(message){button.textContent=desired?'Выключить удержание экрана':'Включить удержание экрана';button.setAttribute('aria-pressed',String(desired));status.textContent=message;}
+ function show(message){button.checked=desired;status.textContent=message;}
  async function acquire(){
    if(!desired||!active||pending||document.visibilityState!=='visible'||(sentinel&&!sentinel.released))return;
    if(!navigator.wakeLock){show('Браузер не поддерживает удержание экрана. Открой файл в Chrome или увеличь время выключения экрана.');return;}
@@ -315,7 +326,7 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
  }
  function release(){generation++;const lock=sentinel;sentinel=null;if(lock&&!lock.released)lock.release().catch(()=>{});}
  function disable(){desired=false;release();show('Обычный режим экрана');}
- button.onclick=()=>{if(desired){disable();}else{desired=true;generation++;acquire();}};
+ button.onchange=()=>{if(!button.checked){disable();}else{desired=true;generation++;acquire();}};
  document.addEventListener('visibilitychange',()=>{if(desired&&document.visibilityState==='visible')acquire();});
  document.addEventListener('pointerup',e=>{if(e.target!==button&&desired&&!sentinel&&!pending)acquire();});
  window.addEventListener('pagehide',()=>{active=false;release();});
@@ -326,19 +337,26 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
 <script>
 (()=>{
  const toggle=document.getElementById('musicToggle'), next=document.getElementById('musicNext'),
- track=document.getElementById('musicTrack'), slider=document.getElementById('musicVolume'),
+ track=document.getElementById('musicTrack'), choice=document.getElementById('musicChoice'), slider=document.getElementById('musicVolume'),
  volumeLabel=document.getElementById('musicVolumeLabel'), status=document.getElementById('musicStatus');
  const tracks=[
   {name:'Dance Pulse',bpm:126,chords:[[45,57,60,64,69],[41,53,57,60,65],[48,55,60,64,67],[43,55,59,62,67]],melody:[[64,69,72,76,72,69,67,64],[65,69,72,77,72,69,67,65],[67,72,76,79,76,72,71,67],[67,71,74,79,74,71,69,67]],style:0},
   {name:'Neon Drive',bpm:132,chords:[[42,54,57,61,66],[38,50,54,57,62],[45,57,61,64,69],[40,52,56,59,64]],melody:[[66,69,73,78,76,73,69,73],[66,69,74,78,76,74,69,66],[64,69,73,76,81,76,73,69],[64,68,71,76,74,71,68,71]],style:1},
-  {name:'Disco Spark',bpm:120,chords:[[43,55,58,62,67],[46,53,58,62,65],[48,55,60,63,67],[41,53,57,60,65]],melody:[[67,70,74,77,74,70,67,74],[65,70,74,77,74,70,65,70],[67,72,75,79,75,72,67,72],[65,69,72,77,72,69,65,72]],style:2}
+  {name:'Disco Spark',bpm:120,chords:[[43,55,58,62,67],[46,53,58,62,65],[48,55,60,63,67],[41,53,57,60,65]],melody:[[67,70,74,77,74,70,67,74],[65,70,74,77,74,70,65,70],[67,72,75,79,75,72,67,72],[65,69,72,77,72,69,65,72]],style:2},
+  {name:'Sunset Sprint',bpm:128,chords:[[48,60,64,67,72],[43,55,59,62,67],[45,57,60,64,69],[41,53,57,60,65]],melody:[[72,76,79,84,79,76,74,72],[67,71,74,79,74,71,69,74],[69,72,76,81,76,72,71,69],[65,69,72,77,72,69,67,72]],style:0},
+  {name:'Electric Rush',bpm:136,chords:[[40,52,55,59,64],[43,55,59,62,67],[38,50,54,57,62],[45,57,60,64,69]],melody:[[64,67,71,76,74,71,67,71],[67,71,74,79,76,74,71,67],[66,69,74,78,74,69,66,69],[69,72,76,81,79,76,72,69]],style:3},
+  {name:'Funky Steps',bpm:122,chords:[[45,55,60,64,69],[38,53,57,60,65],[43,53,59,62,67],[48,55,59,64,67]],melody:[[67,69,72,76,79,76,72,69],[65,69,72,77,76,72,69,65],[67,71,74,77,74,71,69,67],[67,71,72,76,79,76,72,67]],style:4},
+  {name:'Midnight Motion',bpm:134,chords:[[46,58,61,65,70],[42,54,58,61,66],[49,56,61,65,68],[44,56,60,63,68]],melody:[[70,73,77,82,80,77,73,70],[66,70,73,78,77,73,70,66],[68,73,77,80,77,73,70,68],[68,72,75,80,78,75,72,68]],style:1},
+  {name:'Power Break',bpm:130,chords:[[41,53,56,60,65],[44,56,60,63,68],[46,58,61,65,70],[48,60,64,67,72]],melody:[[65,68,72,77,75,72,68,65],[68,72,75,80,77,75,72,68],[70,73,77,82,80,77,73,70],[72,76,79,84,79,76,74,72]],style:5},
+  {name:'Golden Groove',bpm:124,chords:[[38,50,53,57,62],[43,55,58,62,67],[48,55,60,64,67],[45,57,60,64,69]],melody:[[62,65,69,74,72,69,67,65],[67,70,74,79,77,74,70,67],[67,72,76,79,76,72,71,67],[69,72,76,81,79,76,72,69]],style:2}
  ];
+ choice.replaceChildren(...tracks.map((item,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=item.name;return option;}));
  let current=0,desired=true,playing=false,loading=false,context=null,master=null,source=null,
    offset=0,started=0,token=0,buffer=null,bufferIndex=-1,rendering=null,ducked=false,duckTimer=0,duckToken=0;
  try{const value=localStorage.getItem('gym-music-volume');if(value!==null&&Number.isFinite(Number(value)))slider.value=Math.max(0,Math.min(100,Number(value)));}catch(e){}
  const level=()=>Number(slider.value)/100;
  function setGain(){if(!master||!context)return;const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(level()*(ducked?.13:1)*.85,now,.035);}
- function show(msg=''){track.textContent=tracks[current].name;toggle.textContent=loading?'Отмена':playing?'⏸ Пауза':desired?'⏸ Выключить':'▶ Включить';toggle.setAttribute('aria-pressed',String(desired));next.disabled=false;volumeLabel.textContent=slider.value+'%';status.textContent=msg||(!playing&&!loading&&desired?'Начнётся после первого касания':'');}
+ function show(msg=''){track.textContent=tracks[current].name+' · '+(current+1)+'/'+tracks.length;choice.value=String(current);toggle.checked=desired;next.disabled=false;volumeLabel.textContent=slider.value+'%';status.textContent=msg||(playing?'Воспроизводится':desired?'Начнётся после первого касания':'Музыка выключена');}
  function duck(seconds=5){const id=++duckToken;ducked=true;clearTimeout(duckTimer);setGain();duckTimer=setTimeout(()=>endDuck(id),Math.max(1,seconds)*1000);return id;}
  function endDuck(id){if(id!==duckToken)return;clearTimeout(duckTimer);ducked=false;setGain();}
  window.gymMusic={duckSpeech:text=>duck(Math.min(35,Math.max(3,text.length/7+2))),endDuck,clearDuck:()=>endDuck(duckToken)};
@@ -351,7 +369,7 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
   const ac=new Offline(2,length,sr);
   const mix=ac.createGain();mix.gain.value=.84;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=16;comp.ratio.value=3;comp.attack.value=.006;comp.release.value=.13;mix.connect(comp);comp.connect(ac.destination);
-  let seed=321+tr.style*194;
+  let seed=321+tr.style*194+tr.bpm*271;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const noise=ac.createBuffer(1,Math.floor(sr*.4),sr);const samples=noise.getChannelData(0);
   for(let n=0;n<samples.length;n++)samples[n]=random()*2-1;
@@ -380,23 +398,25 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
    // Four-on-the-floor rhythm with syncopated percussion and short fills.
    for(let k=0;k<4;k++){
     const a=t+k*beat;
-    if(!(b===7&&k===3))kick(a+(k===0?.001:0),part===2?.37:.43);
+    if(tr.style===5){if(k===0||k===2)kick(a+.001,.43);if(k===1||k===3)kick(a+beat*.55,.31);}else if(!(b===7&&k===3))kick(a+(k===0?.001:0),part===2?.37:.43);
     if(k===1||k===3)clap(a+.006);
     hiss(a+beat*.5,.12,part===0?.055:.071,7100,'highpass',k%2?.26:-.26);
-    if(part!==0||tr.style===2)hiss(a+beat*.76,.043,.026,8900,'highpass',-.3);
+    if(part!==0||tr.style===2||tr.style===4)hiss(a+beat*.76,.043,.026,8900,'highpass',-.3);
     if(part===3)hiss(a+beat*.25,.045,.032,8500,'highpass',.23);
     // Offbeat bass leaves room for the kick.
-    const n=(tr.style===2&&k===3)?c[0]+7:(tr.style===1&&k===3)?c[0]+12:c[0];
+    const n=((tr.style===2||tr.style===4)&&k===3)?c[0]+7:((tr.style===1||tr.style===3)&&k===3)?c[0]+12:c[0];
     bass(a+beat*.49,n,beat*.38,.20);
-    if(tr.style===1&&part>0&&k%2===0)bass(a+beat*.79,c[0]+12,beat*.13,.1);
+    if((tr.style===1||tr.style===3)&&part>0&&k%2===0)bass(a+beat*.79,c[0]+12,beat*.13,.1);
+    if(tr.style===4&&k%2===0)bass(a+beat*.22,c[0]+12,beat*.18,.12);
    }
    // House stabs, syncopated disco accents, and a distinct electro pattern.
-   const stabs=tr.style===2?[.5,1.25,2.5,3.25]:tr.style===1?[.5,1.75,2.5,3.5]:[.5,1.5,2.5,3.5];
+   const stabs=tr.style===2||tr.style===4?[.5,1.25,2.5,3.25]:tr.style===1||tr.style===5?[.5,1.75,2.5,3.5]:[.5,1.5,2.5,3.5];
    for(const p of stabs)chord(t+p*beat,c,beat*(tr.style===1?.28:.36),part===2?.026:.035);
-   if(part===0){for(const p of [1.5,3.5])pluck(t+p*beat,m[p===1.5?2:4],beat*.32,.07,.25);}
+   if(tr.style===3&&part===2){for(let k=0;k<8;k++)pluck(t+k*beat*.5,m[(k+b)%8],beat*.32,.07,k%2?.32:-.32);}
+   else if(part===0){for(const p of [1.5,3.5])pluck(t+p*beat,m[p===1.5?2:4],beat*.32,.07,.25);}
    else if(part===2){for(const [p,n] of [[.5,0],[1.5,2],[2.5,3],[3.25,4]])pluck(t+p*beat,m[n],beat*.32,.095,-.22);}
    else {
-    const rhythm=tr.style===2?[0,.75,1.5,2.25,2.75,3.5]:tr.style===1?[.25,.75,1.5,2,2.75,3.5]:[.25,.75,1.25,2,2.5,3.25];
+    const rhythm=tr.style===2||tr.style===4?[0,.75,1.5,2.25,2.75,3.5]:tr.style===1||tr.style===5?[.25,.75,1.5,2,2.75,3.5]:[.25,.75,1.25,2,2.5,3.25];
     const notes=b%2?[0,2,4,3,5,6]:[1,2,3,4,5,7];
     rhythm.forEach((p,j)=>pluck(t+p*beat,m[notes[j]],beat*(j===3?.46:.26),.105,j%2?.25:-.25));
    }
@@ -435,11 +455,13 @@ setTimeout(()=>Object.values(exerciseLibrary).forEach(e=>{if(e.image)loadGymPhot
    playing=true;loading=false;setGain();show();
   }catch(e){if(t===token){stopSource(false);desired=false;playing=false;loading=false;show('Не удалось включить музыку. Попробуй ещё раз.');}}
  }
- toggle.addEventListener('click',()=>{if(desired)pause();else play();});
- next.addEventListener('click',()=>{const resume=desired;++token;playing=false;loading=false;stopSource(false);offset=0;current=(current+1)%tracks.length;if(resume)play();else show();});
+ toggle.addEventListener('change',()=>{if(!toggle.checked)pause();else play();});
+ function choose(index){if(!Number.isInteger(index)||index<0||index>=tracks.length)return;const resume=desired;++token;playing=false;loading=false;stopSource(false);offset=0;current=index;if(resume)play();else show();}
+ next.addEventListener('click',()=>choose((current+1)%tracks.length));
+ choice.addEventListener('change',()=>choose(Number(choice.value)));
  // Chrome may require a real user gesture before audio is allowed.
  function autoStart(event){
-  if(!desired||!event.isTrusted||toggle.contains(event.target)||next.contains(event.target))return;
+  if(!desired||!event.isTrusted||toggle.closest('label').contains(event.target)||next.contains(event.target)||choice.contains(event.target))return;
   if(!playing&&!loading)play();
   else if(context&&context.state!=='running')context.resume().catch(()=>{});
  }
